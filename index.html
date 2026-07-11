@@ -1490,12 +1490,20 @@
 
       const slugify = (value = "CV") => String(value)
         .trim()
-        .replace(/[^\p{L}\p{N}\s-_]/gu, "")
+        .replace(/[^\p{L}\p{N}\s_-]/gu, "")
         .replace(/\s+/g, "-")
         .replace(/-+/g, "-")
         .replace(/^[-_]+|[-_]+$/g, "") || "CV";
 
       const deepClone = (value) => JSON.parse(JSON.stringify(value));
+
+      function storageGet(key) {
+        try { return window.localStorage.getItem(key); } catch { return null; }
+      }
+
+      function storageSet(key, value) {
+        try { window.localStorage.setItem(key, value); return true; } catch { return false; }
+      }
 
       function getPath(obj, path) {
         return path.split(".").reduce((acc, key) => acc?.[key], obj);
@@ -1530,10 +1538,10 @@
 
       function loadState() {
         try {
-          const saved = localStorage.getItem(STORAGE_KEY);
+          const saved = storageGet(STORAGE_KEY);
           if (saved) state = normalizeState(JSON.parse(saved));
         } catch {}
-        const savedTheme = localStorage.getItem(THEME_KEY);
+        const savedTheme = storageGet(THEME_KEY);
         if (savedTheme === "dark" || savedTheme === "light") setTheme(savedTheme, false);
         else setTheme("light", false);
       }
@@ -1543,7 +1551,7 @@
         $("#saveLabel").textContent = "Menyimpan";
         saveTimer = setTimeout(() => {
           try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            storageSet(STORAGE_KEY, JSON.stringify(state));
             $("#saveLabel").textContent = "Tersimpan";
           } catch {
             $("#saveLabel").textContent = "Belum tersimpan";
@@ -1600,7 +1608,7 @@
       function setTheme(theme, save = true) {
         document.documentElement.dataset.theme = theme;
         document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "dark" ? "#17181b" : "#ffffff");
-        if (save) localStorage.setItem(THEME_KEY, theme);
+        if (save) storageSet(THEME_KEY, theme);
       }
 
       function toggleTheme() {
